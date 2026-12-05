@@ -1,0 +1,25 @@
+{
+  "AppID": "YOUR_MICROAPP_APP_ID",
+  "CardAppID": "YOUR_CARD_APP_ID",
+  "PlanName": "数字凑十翻牌 - 限时配对投放计划",
+  "TemplateType": 5,
+  "TemplateStyleType": 6,
+  "DataFetchMode": "dynamic",
+  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/e5226534b9a8.png",
+  "BgMusicUrl": "https://lf-aihub.douyinvod.com/obj/developer/card_7715290298368838419_ext/348da2a0fa6e.mp3",
+  "BgmConfig": {
+    "auto_play": false,
+    "landing_behavior": "pause",
+    "bgm_ducking_volume": 0.2
+  },
+  "Button": "开始凑十",
+  "RecommendReasonPrefix": "数字",
+  "RecommendReasonSuffix": "凑十翻牌",
+  "PrimaryColor": "#3a0891",
+  "ContentInfoList": [
+    {
+      "PageIndex": "pages/index/index",
+      "PageURL": ""
+    }
+  ]
+}

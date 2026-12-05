@@ -1,0 +1,519 @@
+.widget-root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 3.2vh 4.3vw;
+  background: var(--widget-bg);
+  border: 1px solid var(--widget-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.widget-header,
+.widget-footer {
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: auto;
+}
+
+.widget-header {
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 3.7vh;
+}
+
+.widget-body {
+  box-sizing: border-box;
+  display: flex;
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.widget-footer {
+  box-sizing: border-box;
+  flex-direction: column;
+  width: 100%;
+  padding-top: 3.7vh;
+}
+
+.widget-footer .widget-primary-cta {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 10vh;
+  height: 10vh;
+  padding: 0 4.3vw;
+  background: var(--cta-bg, var(--text-primary));
+  border-radius: var(--radius-xl);
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: 10vh;
+}
+
+.widget-primary-cta .widget-primary-cta-text {
+  color: var(--cta-fg, var(--text-inverse));
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.widget-adaptive {
+  display: flex;
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.widget-state-message {
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sum-card-root {
+  background-image: linear-gradient(160deg, rgba(76, 63, 184, 0.84) 0%, rgba(122, 79, 208, 0.8) 34%, rgba(180, 95, 184, 0.76) 62%, rgba(78, 159, 214, 0.82) 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 28px rgba(35, 18, 80, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.sum-header {
+  margin-bottom: 8px;
+  gap: 6px;
+}
+
+.sum-stats {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 5px;
+}
+
+.sum-stat {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background-image: linear-gradient(150deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(35, 18, 80, 0.18);
+}
+
+.sum-stat-value {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.sum-stat-value.is-warning {
+  color: #fda4af;
+}
+
+.sum-stat-label {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.sum-header-hint {
+  display: block;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.widget-body.sum-body {
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.sum-board {
+  display: grid;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 6px;
+}
+
+.sum-board-l1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.sum-board-l2 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.sum-board-l3 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.sum-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 12px;
+}
+
+.sum-card-face {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+}
+
+.sum-card-back {
+  background-image: linear-gradient(150deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07));
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 16px rgba(40, 20, 90, 0.28);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.sum-card-front {
+  background-image: linear-gradient(150deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+  border-color: rgba(255, 255, 255, 0.46);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(40, 20, 90, 0.3);
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.sum-card.is-flipped .sum-card-back {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.sum-card.is-flipped .sum-card-front {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sum-card.is-matched .sum-card-front {
+  border-color: rgba(110, 231, 183, 0.95);
+  background-image: linear-gradient(150deg, rgba(110, 231, 183, 0.32), rgba(52, 211, 153, 0.14));
+  box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.5), 0 0 16px rgba(52, 211, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.sum-card.is-mismatch .sum-card-front {
+  border-color: rgba(253, 164, 175, 0.95);
+  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.5), 0 0 16px rgba(244, 63, 94, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: sum-shake 360ms ease;
+}
+
+.sum-card-mark {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.sum-card-number {
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 30px;
+}
+
+.sum-board-l1 .sum-card-number {
+  font-size: 34px;
+  line-height: 38px;
+}
+
+.sum-board-l2 .sum-card-number {
+  font-size: 28px;
+  line-height: 32px;
+}
+
+.sum-board-l3 .sum-card-number {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.sum-footer {
+  padding-top: 10px;
+}
+
+.widget-footer .sum-footer-cta {
+  min-height: 38px;
+  height: 38px;
+  flex-basis: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-image: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.widget-footer .sum-footer-cta:active {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.sum-footer-cta .widget-primary-cta-text {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.sum-error {
+  display: flex;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sum-retry {
+  display: flex;
+  min-width: 112px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-image: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.sum-retry:active {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.sum-retry-text {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.sum-result {
+  display: flex;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background-image: linear-gradient(160deg, rgba(46, 34, 92, 0.74), rgba(38, 28, 78, 0.64));
+  box-shadow: 0 12px 30px rgba(24, 12, 60, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.sum-result-title {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.sum-result-copy {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.sum-result-stats {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.sum-result-stat {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sum-result-value {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.sum-result-label {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.sum-result-best {
+  color: #f0abfc;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+}
+
+@keyframes sum-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* Shared reference: pearly aurora, dimensional glass edges and starry cards. */
+.sum-card-root {
+  background-image: linear-gradient(160deg, rgba(91, 65, 176, .63), rgba(155, 115, 211, .54) 56%, rgba(182, 168, 237, .62));
+  border-color: rgba(255, 255, 255, .65);
+  box-shadow: inset 1px 2px 3px rgba(255,255,255,.44), inset -1px -2px 4px rgba(227,208,255,.3), 0 7px 20px rgba(54,30,93,.25);
+}
+.sum-stat {
+  height: 41px;
+  border-radius: 11px;
+  border-color: rgba(255,255,255,.6);
+  background-image: linear-gradient(125deg,rgba(255,255,255,.3),rgba(236,219,255,.12),rgba(189,242,255,.24));
+  box-shadow: inset 1px 1px 2px rgba(255,255,255,.7), inset -1px -1px 2px rgba(236,219,255,.5),0 3px 7px rgba(51,30,86,.2);
+}
+.sum-stat-value { font-size: 17px; line-height: 21px; }
+.sum-stat-label { color: rgba(255,255,255,.92); font-size: 10px; line-height: 12px; }
+.sum-header-hint { color: rgba(255,255,255,.95); }
+.sum-board { gap: 10px; padding: 3px; }
+.sum-card { border-radius: 16px; }
+.sum-card-face {
+  overflow: hidden;
+  border-radius: 16px;
+  border-color: rgba(255,244,255,.85);
+  box-shadow: inset 2px 2px 3px rgba(255,255,255,.65),inset -2px -4px 3px rgba(203,183,252,.65),0 0 0 2px rgba(255,255,255,.28),0 5px 9px rgba(49,29,83,.38);
+}
+.sum-card-back {
+  background-image: radial-gradient(circle at 18% 28%,rgba(255,255,255,.9) 0px,rgba(255,255,255,0) 1px),radial-gradient(circle at 69% 72%,rgba(203,255,255,.8) 0px,rgba(203,255,255,0) 1px),radial-gradient(ellipse at 10% 90%,rgba(148,185,253,.7),rgba(148,185,253,0) 60%),linear-gradient(150deg,rgba(64,35,107,.9),rgba(30,27,68,.8) 55%,rgba(89,114,172,.7));
+  background-size: 31px 27px,43px 39px,100% 100%,100% 100%;
+}
+.sum-card-front {
+  background-image: radial-gradient(ellipse at 5% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 40%),linear-gradient(145deg,rgba(226,199,255,.8),rgba(187,160,242,.72),rgba(227,204,255,.9));
+}
+.sum-card.is-rose .sum-card-front {
+  background-image: radial-gradient(ellipse at 5% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 40%),linear-gradient(145deg,rgba(255,214,245,.86),rgba(217,161,233,.78),rgba(238,186,249,.9));
+}
+.sum-glass-rim { position:absolute; top:4px; right:4px; bottom:4px; left:4px; border:1px solid rgba(255,246,255,.42); border-radius:12px; box-shadow:inset 0 -2px 3px rgba(232,241,255,.35); }
+.sum-glass-orbit { position:absolute; left:0; bottom:10%; width:100%; height:25%; border-bottom:1px solid rgba(239,223,255,.55); border-radius:50%; transform:rotate(-22deg); }
+.sum-spark { position:absolute; color:rgba(255,255,255,.9); font-size:14px; line-height:17px; }
+.sum-spark-top { top:9px; right:9px; }
+.sum-spark-bottom { bottom:8px; left:8px; font-size:18px; }
+.sum-card-mark { position:relative; color:#ffffff; font-size:38px; line-height:45px; font-weight:700; }
+.sum-board-l1 .sum-card-mark,.sum-board-l1 .sum-card-number { font-size:52px; line-height:60px; }
+.sum-card-number { position:relative; }
+.sum-board-l2 .sum-spark,.sum-board-l3 .sum-spark { font-size:10px; line-height:12px; }
+.sum-board-l2 .sum-card-mark,.sum-board-l3 .sum-card-mark { font-size:30px; line-height:36px; }
+.sum-card.is-matched .sum-card-front { border-color:rgba(240,255,245,1); box-shadow:inset 2px 2px 3px rgba(255,255,255,.7),inset -2px -3px 3px rgba(233,208,255,.7),0 0 0 2px rgba(202,255,228,.65),0 0 12px rgba(190,255,232,.6); }
+.widget-footer .sum-footer-cta {
+  border-color:rgba(255,233,255,.95);
+  background-image:linear-gradient(175deg,#e1bbff 0%,#ad72ff 14%,#9a51ed 52%,#bc65ed 80%,#eab9f5 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.8),inset -2px -3px 5px rgba(255,218,252,.6),0 0 0 2px rgba(255,255,255,.2),0 5px 11px rgba(93,41,144,.35);
+}
+
+/* Icons have a fixed box; no emoji fonts or external icon assets. */
+.game-glyph { position: relative; width: 25px; height: 25px; flex-shrink: 0; }
+.glyph-core,.glyph-back,.glyph-detail,.glyph-trim { position: absolute; box-sizing: border-box; }
+.record-card .game-glyph { width: 36px; height: 40px; }
+.glyph-trophy .glyph-core { left: 9px; top: 3px; width: 21px; height: 23px; border-radius: 3px 3px 12px 12px; border: 1px solid #fff7; background: linear-gradient(110deg, #fff2ff, #b69ce9 45%, #7e5cba 75%, #dec1ff); box-shadow: inset 2px 0 2px #fff9, 0 3px 4px #7144ac66; }
+.glyph-trophy .glyph-back { left: 2px; top: 7px; width: 34px; height: 15px; border: 2px solid #dbc2ff; border-radius: 3px 3px 12px 12px; }
+.glyph-trophy .glyph-detail { left: 17px; top: 24px; width: 5px; height: 10px; background: linear-gradient(90deg, #fff, #9d7cd4); }
+.glyph-trophy .glyph-trim { left: 9px; bottom: 2px; width: 22px; height: 5px; border: 1px solid #ebd6ff; border-radius: 2px; background: linear-gradient(#ddcaff,#a180d4); }
+.glyph-star { position: absolute; inset: 0; color: #fffb;  text-align: center; line-height: 23px; }
+.glyph-calendar .glyph-core { inset: 4px 4px 2px; border: 1px solid #eee1ff; border-radius: 3px; background: linear-gradient(120deg, #e7caff, #a783e1); box-shadow: inset 2px 1px 2px #fff9, 0 2px 2px #936dba88; }
+.glyph-calendar .glyph-trim { top: 3px; left: 7px; width: 3px; height: 5px; border-radius: 2px; background: #f8ebff; box-shadow: 7px 0 #f8ebff; }
+.glyph-calendar .glyph-detail { bottom: 1px; left: 3px; right: 3px; height: 3px; background: #d7baf6; border: 1px solid #f0dfff; border-radius: 2px; }
+.glyph-inscription { display: block;  line-height: 19px; text-align: center; color: white; }
+.glyph-timer .glyph-core { inset: 4px 2px 0; border: 1px solid #d2fbff; border-radius: 50%; background: linear-gradient(120deg, #c6fcff, #48d5df 55%, #61bfd7); box-shadow: inset 1px 1px 2px #fff, 0 2px 3px #5e87bd99; }
+.glyph-timer .glyph-back { top: 0; left: 10px; width: 6px; height: 5px; border: 1px solid #ddffff; border-radius: 2px; background: #89f2f9; }
+.glyph-timer .glyph-detail { top: 8px; left: 12px; width: 1px; height: 7px; background: #fff; }
+.glyph-timer .glyph-trim { top: 14px; left: 12px; width: 6px; height: 1px; transform: rotate(36deg); transform-origin: left; background: #fff; }
+.glyph-heart-mark { display: block; font-family: Arial, sans-serif;  line-height: 26px; color: #ffabd8; text-shadow: -1px -1px 1px #fff, 1px 2px 1px #c672b8, 0 3px 4px #cb74ac77; }
+.glyph-heart .glyph-core { inset: 0; text-align: center; }
+.glyph-cards .glyph-back { top: 3px; left: 4px; width: 16px; height: 20px; border: 1px solid #f1dfff; border-radius: 3px; background: #b08fdf; transform: rotate(13deg); }
+.glyph-cards .glyph-core { top: 1px; left: 1px; width: 17px; height: 21px; border: 1px solid #f8ebff; border-radius: 3px; background: linear-gradient(120deg, #eee0ff, #ad89da 60%); box-shadow: inset 1px 1px 2px #fffb, 0 2px 3px #9c70bd55; }
+.glyph-cards .glyph-star { line-height: 20px;  }
+.glyph-book .glyph-core { top: 3px; bottom: 3px; left: 1px; width: 12px; border: 1.5px solid #fff; border-radius: 3px 7px 1px 2px; background: #fff1; box-shadow: 0 1px 1px #894dad; }
+.glyph-book .glyph-back { top: 3px; bottom: 3px; right: 0; width: 12px; border: 1.5px solid #fff; border-radius: 7px 3px 2px 1px; background: #fff1; }
+.glyph-book .glyph-detail { top: 9px; left: 4px; width: 5px; height: 1px; background: #fffd; box-shadow: 0 4px #fffd, 12px 0 #fffd, 12px 4px #fffd; }
+.glyph-restart { width: 31px; height: 34px; }
+.glyph-restart .glyph-core { inset: 0; }
+.glyph-restart-mark { display: block; color: #fff; font-family: Arial,sans-serif;  line-height: 34px; font-weight: 400; }
+
+.sum-card-root { font-family: Arial, sans-serif; background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/0c34bb21b0a9.png'); background-size: cover; background-position: center; border-color: rgba(255,255,255,.6); }
+.sum-stat { height: 55px; gap: 0; padding: 2px 0; }
+.sum-stat .game-glyph { height: 22px; width: 25px; transform: scale(.8); }
+.sum-stat-value { font-family: Arial,sans-serif; font-size: 16px; line-height: 18px; }
+.sum-stat-label { font-size: 10px; line-height: 12px; }
+.sum-card-mark,.sum-card-number { font-family: Arial,sans-serif; }
+.glyph-inscription { font-size: 14px; }
+.glyph-heart-mark { font-size: 29px; }
+.glyph-star { font-size: 15px; }
+
+.sum-board-l1 { width: calc(100vh - 168px); max-width: 100%; max-height: 268px; align-self: center; margin-top: auto; margin-bottom: auto; }
+.sum-board-l2 { max-height: 170px; margin-top: auto; margin-bottom: auto; }
+.sum-board-l3 { max-height: 140px; margin-top: auto; margin-bottom: auto; }
+.sum-board-l1 .sum-card-mark,.sum-board-l1 .sum-card-number { font-size: 12vh; line-height: 14vh; }
+.sum-card-face { border: 0; box-shadow: none; background-color: transparent; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
+.sum-card-back { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/d4296ceab4a6.png'); }
+.sum-card-front,.sum-card.is-rose .sum-card-front { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/44fdf7f06b41.png'); }
+.sum-card.is-matched .sum-card-front { box-shadow: 0 0 9px rgba(192,255,227,.75); }
+
+.sum-hint-row { display:flex; flex-direction:row; width:100%; height:24px; align-items:center; gap:5px; }
+.sum-hint-row .sum-header-hint { flex:1 1 0; min-width:0; text-align:left; font-size:10px; line-height:14px; }
+.sum-audio-control { display:flex; width:48px; height:23px; flex-shrink:0; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.65); border-radius:9px; background-image:linear-gradient(145deg,rgba(239,218,255,.4),rgba(151,118,216,.2)); box-shadow:inset 0 1px 2px rgba(255,255,255,.6); }
+.sum-audio-label { color:#ffffff; font-family:Arial,sans-serif; font-size:10px; line-height:14px; }
+.sum-board-l1 { width:calc(100vh - 177px); }

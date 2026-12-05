@@ -1,0 +1,31 @@
+# Platform sessions, project bindings and agent-installed resources
+**/.dycard/
+**/.agents/
+**/.claude/
+**/.cursor/
+**/.trae/
+**/.workbuddy/
+
+# Credentials and local settings
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.vscode/
+
+# Generated files
+**/node_modules/
+**/dist/
+**/dist-*/
+**/.turbo/
+**/.pnpm-store/
+**/.home/
+**/.vibecoding/
+**/.tmp/
+**/.temp/
+**/.cache-inputs/
+**/*.log
+.DS_Store
+Thumbs.db
