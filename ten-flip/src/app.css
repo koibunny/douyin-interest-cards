@@ -162,8 +162,8 @@
 
 /* Shared raster crystal material, leaving all numbers and game feedback live. */
 .aurora-game .crystal-surface { border: 0; box-shadow: none; background-color: transparent; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
-.aurora-game .crystal-back { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/d4296ceab4a6.png'); }
-.aurora-game .crystal-front,.aurora-game .crystal-front.crystal-rose { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/44fdf7f06b41.png'); }
+.aurora-game .crystal-back { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/3461ab775469.png'); }
+.aurora-game .crystal-front,.aurora-game .crystal-front.crystal-rose { background-image: url('https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/3b66bbe88aa9.png'); }
 .aurora-game .tile-tone-cyan .crystal-back { background-color: transparent; }
 .aurora-game .tile-matched .crystal-surface { box-shadow: 0 0 8px rgba(192,255,227,.7); }
 .aurora-game .tile-matched .tile-symbol { text-shadow: 0 0 6px rgba(255,255,255,.9),0 2px 5px rgba(102,78,154,.6); }

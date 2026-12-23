@@ -14,4 +14,14 @@ export default defineConfig(createOpenCardTaroConfig({
     'https://code.aihub.douyin.com',
     'https://code.aihub.douyin.com',
   ],
+  overrides: {
+    jsMinimizer: 'terser',
+    terser: {
+      config: {
+        mangle: {
+          reserved: ['tt'],
+        },
+      },
+    },
+  },
 }))

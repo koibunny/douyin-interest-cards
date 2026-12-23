@@ -113,6 +113,33 @@ export function formatTime(totalSeconds: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
 
+export function isMissingStorageError(error: unknown): boolean {
+  const failure = error as { errNo?: number; errMsg?: string } | null
+  if (failure?.errNo === 100401) return true
+  return typeof failure?.errMsg === 'string' && failure.errMsg.includes('data not found')
+}
+
+/** A first visit has no score yet; do not call getStorage for a missing key. */
+export async function readNumberSumProgress(taro: {
+  getStorageInfo(): Promise<unknown>
+  getStorage(options: { key: string }): Promise<{ data: unknown }>
+}): Promise<NumberSumProgress | null> {
+  const info = await taro.getStorageInfo()
+  if (!info || typeof info !== 'object' || !('keys' in info) || !Array.isArray(info.keys)) {
+    throw new Error('getStorageInfo returned an invalid key list')
+  }
+  if (!info.keys.includes(NUMBER_SUM_STORAGE_KEY)) return null
+
+  try {
+    const result = await taro.getStorage({ key: NUMBER_SUM_STORAGE_KEY })
+    return parseNumberSumProgress(result.data)
+  } catch (error) {
+    // The cache may have been removed between listing its keys and reading it.
+    if (isMissingStorageError(error)) return null
+    throw error
+  }
+}
+
 function isLevelResult(value: unknown): value is NumberLevelResult {
   if (!value || typeof value !== 'object') return false
   const record = value as Partial<NumberLevelResult>

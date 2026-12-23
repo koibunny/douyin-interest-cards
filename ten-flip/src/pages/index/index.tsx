@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Image } from "@tarojs/components";
-import Taro, { useDidShow, useDidHide } from "@tarojs/taro";
+import Taro, { useDidShow, useDidHide, useShareAppMessage } from "@tarojs/taro";
 import { Button } from "@open-dy/vibecoding-sdk-taro/ui/button";
 import { CustomNavSpace } from "@/components/custom-nav-space";
 import { GameGlyph } from "@/components/game-glyph";
@@ -8,10 +8,11 @@ import { GameGlyph } from "@/components/game-glyph";
 import { Network } from "@/network";
 import { createGameAudio, INITIAL_AUDIO_STATE, type AudioFacade } from "@/utils/game-audio";
 import { AUDIO_ASSETS } from "@/utils/game-audio-assets";
+import { createStartupTrace } from "@/utils/startup";
 import {
   createEmptyProgress,
   createNumberDeck,
-  parseNumberSumProgress,
+  readNumberSumProgress,
   NUMBER_SUM_STORAGE_KEY,
   type NumberCard,
   type NumberCardData,
@@ -76,6 +77,13 @@ function getGridGapClass(cardCount: number): string {
 }
 
 export default function Index() {
+  useShareAppMessage(() => ({
+    title: "记忆力大考验",
+    desc: "翻开数字牌，配对凑十",
+    path: "/pages/index/index",
+    imageUrl: "https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/d3312f7ce563.jpg",
+  }));
+
   const [audioState, setAudioState] = useState(INITIAL_AUDIO_STATE);
   const audioRef = useRef<ReturnType<typeof createGameAudio> | null>(null);
   if (!audioRef.current) audioRef.current = createGameAudio(AUDIO_ASSETS, setAudioState);
@@ -98,20 +106,38 @@ export default function Index() {
   const winSavedRef = useRef(false);
   const gameInitializedRef = useRef(false);
   const progressRef = useRef<NumberSumProgress>(createEmptyProgress());
+  const mountedRef = useRef(true);
+  const loadRunRef = useRef(0);
+  const startupTraceRef = useRef<ReturnType<typeof createStartupTrace> | null>(null);
+  if (!startupTraceRef.current) startupTraceRef.current = createStartupTrace("landing");
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      loadRunRef.current += 1;
+    };
+  }, []);
 
   const game = cardData?.views.initial.game ?? null;
   const level = game?.levels[levelIndex] ?? null;
   const currentBest = level ? progress.best[String(level.level)] : undefined;
 
-  const loadStoredProgress = useCallback(async () => {
+  const loadStoredProgress = useCallback(async (
+    run: number,
+    trace: ReturnType<typeof createStartupTrace>,
+  ) => {
     try {
-      const result = await Taro.getStorage({ key: NUMBER_SUM_STORAGE_KEY });
-      const parsed = parseNumberSumProgress(result.data);
+      const parsed = await readNumberSumProgress(Taro);
+      if (!mountedRef.current || loadRunRef.current !== run) return;
       if (parsed) {
         progressRef.current = parsed;
         setProgress(parsed);
       }
+      trace.mark("storage-ready");
     } catch (error) {
+      if (!mountedRef.current || loadRunRef.current !== run) return;
+      trace.mark("storage-failed");
       console.warn("[number-sum-landing] read storage failed", error);
     }
   }, []);
@@ -138,12 +164,18 @@ export default function Index() {
   }, []);
 
   const loadCardData = useCallback(async (silent = false) => {
+    const run = ++loadRunRef.current;
+    const trace = run === 1 ? startupTraceRef.current! : createStartupTrace(silent ? "landing-refresh" : "landing-retry");
+    trace.mark("bootstrap");
     if (!silent) setPhase("loading");
+    const progressReady = silent ? null : loadStoredProgress(run, trace);
     try {
       const response = await Network.request({
         url: "/api/dy_card/data",
         method: "GET",
       });
+      if (!mountedRef.current || loadRunRef.current !== run) return;
+      trace.mark("data-ready", { source: "request" });
       const body = response?.data as DyCardApiResponse | undefined;
       if (!body?.success || typeof body.data !== "string") {
         throw new Error(body?.message || "卡片数据返回异常");
@@ -157,9 +189,15 @@ export default function Index() {
         startLevel(0, parsed);
         gameInitializedRef.current = true;
       }
-      await loadStoredProgress();
+      if (progressReady) await progressReady;
+      else await loadStoredProgress(run, trace);
+      if (!mountedRef.current || loadRunRef.current !== run) return;
       setPhase("ready");
+      trace.mark("ready-state");
     } catch (error) {
+      if (!mountedRef.current || loadRunRef.current !== run) return;
+      loadRunRef.current += 1;
+      trace.mark("data-failed");
       console.error("[number-sum-landing] load card data failed", error);
       setPhase("error");
     }
@@ -339,7 +377,7 @@ export default function Index() {
           <Text className="audio-note block text-xl">♫</Text>
           <Text className="audio-label block text-xs">{audioState.musicError ? "重试" : audioState.musicPending ? "加载" : audioState.musicPlaying ? "暂停" : audioState.musicEnabled ? "播放" : "静音"}</Text>
         </Button>
-        <Image className="game-title-art" src="https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/1429470759be.png" mode="aspectFit" ariaLabel="数字凑十翻牌" onError={(error) => console.warn("[number-sum] title image failed", error)} />
+        <Image className="game-title-art" src="https://lf-aihub.douyinpic.com/obj/developer/card_7715290298368838419_ext/imagex-q75/832e90b84606.png" mode="aspectFit" ariaLabel="数字凑十翻牌" onError={(error) => console.warn("[number-sum] title image failed", error)} />
         <View className="game-rule-line flex w-full flex-row items-center justify-center">
           <Text className="rule-diamond text-xs">✦</Text><Text className="game-tagline text-xs">翻开数字卡片，找出相加等于10的配对！</Text><Text className="rule-diamond text-xs">✦</Text>
         </View>

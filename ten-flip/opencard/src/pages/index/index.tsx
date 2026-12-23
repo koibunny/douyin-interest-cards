@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text } from "@tarojs/components";
-import { useLoad, useCardTaro, useDidShow, useDidHide } from "@tarojs/taro";
+import { useLoad, useCardTaro, useDidShow, useDidHide, useReady } from "@tarojs/taro";
+import { navigateToMiniProgram } from "@open-dy/vibecoding-sdk-opencard/interest-card/runtime/opencard";
 import {
   extractOpenCardLoadData,
-  resolveCardData,
+  resolveCardDataFromLoadData,
   fetchCardData,
   type CardData,
   type OpenCardLoadData,
@@ -12,7 +13,7 @@ import {
   createEmptyProgress,
   createNumberDeck,
   isMissingStorageError,
-  parseNumberSumProgress,
+  readNumberSumProgress,
   NUMBER_SUM_STORAGE_KEY,
   type NumberCard,
   type NumberSumProgress,
@@ -20,10 +21,13 @@ import {
 import { GameGlyph } from "@/components/game-glyph";
 import { createGameAudio, INITIAL_AUDIO_STATE, type AudioFacade } from "@/utils/game-audio";
 import { AUDIO_ASSETS } from "@/utils/game-audio-assets";
+import { createInitialDataGate, createStartupTrace } from "@/utils/startup";
 import "./index.css";
 
 type Phase = "loading" | "error" | "ready";
 type GameStatus = "playing" | "won" | "lost";
+
+const miniAppPreloadAppList = [APP_ID].filter((id) => id.length > 0);
 
 export default function IndexPage() {
   const [audioState, setAudioState] = useState(INITIAL_AUDIO_STATE);
@@ -34,10 +38,17 @@ export default function IndexPage() {
   const mountedRef = useRef(true);
   const bootstrappedRef = useRef(false);
   const loadDataRef = useRef<OpenCardLoadData>();
+  const startupRunRef = useRef(0);
+  const dataGateRef = useRef<ReturnType<typeof createInitialDataGate<CardData>> | null>(null);
+  const startupTraceRef = useRef<ReturnType<typeof createStartupTrace> | null>(null);
+  if (!startupTraceRef.current) startupTraceRef.current = createStartupTrace("card");
   const mismatchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lockRef = useRef(false);
   const winSavedRef = useRef(false);
   const progressRef = useRef<NumberSumProgress>(createEmptyProgress());
+  const miniAppReadyRef = useRef(false);
+  const miniAppShownRef = useRef(false);
+  const miniAppPreloadAttemptedRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [cardData, setCardData] = useState<CardData | null>(null);
@@ -55,8 +66,11 @@ export default function IndexPage() {
   const level = game?.levels[levelIndex] ?? null;
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      startupRunRef.current += 1;
+      dataGateRef.current?.cancel();
       if (mismatchTimerRef.current) clearTimeout(mismatchTimerRef.current);
     };
   }, []);
@@ -83,15 +97,22 @@ export default function IndexPage() {
     }
   }, [timeLeft, status, phase, audio]);
 
-  const restoreProgress = useCallback(async (taro: openCardTaro) => {
+  const restoreProgress = useCallback(async (
+    taro: openCardTaro,
+    run: number,
+    trace: ReturnType<typeof createStartupTrace>,
+  ) => {
     try {
-      const result = await taro.getStorage({ key: NUMBER_SUM_STORAGE_KEY });
-      const parsed = parseNumberSumProgress(result.data);
+      const parsed = await readNumberSumProgress(taro);
+      if (!mountedRef.current || startupRunRef.current !== run) return;
       if (parsed) {
         progressRef.current = parsed;
         setProgress(parsed);
       }
+      trace.mark("storage-ready");
     } catch (error) {
+      if (!mountedRef.current || startupRunRef.current !== run) return;
+      trace.mark("storage-failed");
       if (!isMissingStorageError(error)) {
         console.warn("[number-sum-card] read storage failed", error);
       }
@@ -119,45 +140,42 @@ export default function IndexPage() {
     setStatus("playing");
   }, []);
 
-  const bootstrapCardData = useCallback(async () => {
+  const bootstrapCardData = useCallback(async (forceNetwork = false) => {
     const taro = taroRef.current;
     if (!taro) return;
-
+    const run = ++startupRunRef.current;
+    const trace = forceNetwork ? createStartupTrace("card-retry") : startupTraceRef.current!;
+    trace.mark("bootstrap");
+    dataGateRef.current?.cancel();
+    const gate = createInitialDataGate(() => fetchCardData(taro), {
+      allowInjected: !forceNetwork,
+      onResolve: source => trace.mark("data-ready", { source }),
+    });
+    dataGateRef.current = gate;
+    if (!forceNetwork) gate.offer(resolveCardDataFromLoadData(loadDataRef.current));
     setPhase("loading");
-    const data = await resolveCardData(taro, loadDataRef.current);
-    if (!mountedRef.current) return;
+    const progressReady = restoreProgress(taro, run, trace);
+    const data = await gate.start();
+    if (!mountedRef.current || startupRunRef.current !== run) return;
 
     if (!data) {
+      startupRunRef.current += 1;
+      trace.mark("data-failed");
       setPhase("error");
       return;
     }
 
     setCardData(data);
     startLevel(0, data);
-    await restoreProgress(taro);
-    if (!mountedRef.current) return;
+    await progressReady;
+    if (!mountedRef.current || startupRunRef.current !== run) return;
     setPhase("ready");
+    trace.mark("ready-state");
   }, [restoreProgress, startLevel]);
 
   const retryCardData = useCallback(async () => {
-    const taro = taroRef.current;
-    if (!taro) return;
-
-    setPhase("loading");
-    const data = await fetchCardData(taro);
-    if (!mountedRef.current) return;
-
-    if (!data) {
-      setPhase("error");
-      return;
-    }
-
-    setCardData(data);
-    startLevel(0, data);
-    await restoreProgress(taro);
-    if (!mountedRef.current) return;
-    setPhase("ready");
-  }, [restoreProgress, startLevel]);
+    await bootstrapCardData(true);
+  }, [bootstrapCardData]);
 
   const tryBootstrapCardData = useCallback(() => {
     if (bootstrappedRef.current || !taroRef.current) return;
@@ -165,24 +183,63 @@ export default function IndexPage() {
     void bootstrapCardData();
   }, [bootstrapCardData]);
 
-  useDidShow(() => audio.setVisible(true));
+  const tryPreloadMiniApps = useCallback(() => {
+    if (
+      miniAppPreloadAttemptedRef.current
+      || !miniAppReadyRef.current
+      || !miniAppShownRef.current
+    ) return;
+    const taro = taroRef.current;
+    if (!taro) return;
+    miniAppPreloadAttemptedRef.current = true;
+    if (miniAppPreloadAppList.length === 0) return;
+    if (typeof taro.preloadMiniApp !== "function") return;
+    try {
+      void Promise.resolve(taro.preloadMiniApp({ appList: miniAppPreloadAppList })).catch(() => undefined);
+    } catch {
+      // 预加载为 best-effort，失败不影响业务
+    }
+  }, []);
+
+  const handleOpenLanding = useCallback(() => {
+    const taro = taroRef.current;
+    if (!taro) return;
+    audio.begin();
+    void navigateToMiniProgram(taro, { path: "pages/index/index" }).catch((error) => {
+      console.warn("[number-sum-card] open landing page failed", error);
+    });
+  }, [audio]);
+
+  useDidShow(() => {
+    audio.setVisible(true);
+    miniAppShownRef.current = true;
+    tryPreloadMiniApps();
+  });
   useDidHide(() => audio.setVisible(false));
+  useReady(() => {
+    miniAppReadyRef.current = true;
+    tryPreloadMiniApps();
+  });
   useEffect(() => () => audio.dispose(), [audio]);
   useLoad((...args: unknown[]) => {
     const query = args[0] as Record<string, unknown> | undefined;
     const data = args[1] as OpenCardLoadData | undefined;
     loadDataRef.current = extractOpenCardLoadData(query, data);
+    startupTraceRef.current?.mark("host-load");
+    dataGateRef.current?.offer(resolveCardDataFromLoadData(loadDataRef.current));
     tryBootstrapCardData();
   });
 
   useCardTaro((taro) => {
     taroRef.current = taro;
+    startupTraceRef.current?.mark("runtime-ready");
     audio.connect({
       createInnerAudioContext: () => taro.createInnerAudioContext() as unknown as ReturnType<AudioFacade['createInnerAudioContext']>,
       getStorageSync: key => taro.getStorageSync(key),
       setStorageSync: (key, value) => taro.setStorageSync(key, value),
     });
     tryBootstrapCardData();
+    tryPreloadMiniApps();
   });
 
   useEffect(() => {
@@ -311,7 +368,7 @@ export default function IndexPage() {
 
   return (
     <View className="widget-root sum-card-root">
-      {phase === "ready" && game && level ? (
+      {phase === "ready" && game && level && status === "playing" ? (
         <View className="widget-header sum-header">
           <View className="sum-stats">
             <View className="sum-stat">
@@ -379,6 +436,9 @@ export default function IndexPage() {
             {currentBest ? (
               <Text className="sum-result-best">{`本关最佳：${currentBest.flips}次翻牌 · ${currentBest.usedSeconds}秒`}</Text>
             ) : null}
+            <View className="sum-landing-cta" onClick={handleOpenLanding} ariaLabel="进入落地页挑战完整12关">
+              <Text className="sum-landing-cta-text">挑战完整 12 关</Text>
+            </View>
           </View>
         ) : null}
 

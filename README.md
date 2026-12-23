@@ -31,7 +31,7 @@ ten-flip/
   feed/                  投放与背景配置模板
   art-source/            图片原始素材及五类音效
   delivery/              实际界面截图
-  checks/                音频控制单元测试
+  checks/                音频、进度与启动数据测试
   DESIGN.md              设计方案与历史验收记录
 ```
 

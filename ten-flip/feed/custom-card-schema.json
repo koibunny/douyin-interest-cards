@@ -31,14 +31,15 @@
     },
     "CardBackgroundUrl": {
       "type": "string",
-      "description": "必须调用图片生成工具获取真实的图片 URL，自动生成符合预期的背景图片。此图片将作为 Feed 流场景的全屏背景底图，画面内容必须延伸至画面边缘，完全铺满整个画布。严禁出现手机设备外框、样机模型、任何形式的边框，严禁将内容仅集中在中间而导致四周留白或黑边。图片宽高比严格为`9:16`竖图。",
+      "description": "必须调用图片生成工具获取真实的图片 URL，自动生成符合预期的背景图片。此图片将作为 Feed 流场景的全屏背景底图，画面内容必须延伸至画面边缘，完全铺满整个画布。严禁出现手机设备外框、样机模型、任何形式的边框，严禁将内容仅集中在中间而导致四周留白或黑边。图片须为 9:16 的非隔行 8 位 RGB 或 RGBA PNG；底部 30% 必须不透明、低纹理，并与 PrimaryColor 同色相（低饱和度颜色需接近 PrimaryColor）。写入或修改背景后先执行 pnpm validate-feed-card。",
       "pattern": "^https://"
     },
     "Button": {
       "type": "string",
       "minLength": 4,
       "maxLength": 6,
-      "description": "行动按钮文案，保持 4 到 6 个字，使用符合场景的引导性动作词"
+      "pattern": "^[a-zA-Z0-9\\u4e00-\\u9fff\\p{P}]+(?![\\s\\S])",
+      "description": "行动按钮文案，保持 4 到 6 个字符（按 Unicode 码点计数），使用符合场景的引导性动作词；仅允许中文汉字、英文字母、数字和标点，不允许空白、换行、emoji、音符（如 ♪）或其他符号。例：立即点歌；禁止：立即点歌 ♪"
     },
     "RecommendReasonPrefix": {
       "type": "string",
@@ -56,11 +57,11 @@
     },
     "PrimaryColor": {
       "type": "string",
-      "description": "主色调。取脚本输出的 baseColor.hex 写入。仅当用户明确指定主色调时才自行覆盖。颜色格式为十六进制，例如：#051328"
+      "description": "主色调。取脚本输出的 baseColor.hex 写入。仅当用户明确指定主色调时才自行覆盖；须与 CardBackgroundUrl 底部 30% 同色相（低饱和度颜色需接近）。颜色格式为十六进制，例如：#051328"
     },
     "BgMusicUrl": {
       "type": "string",
-      "description": "必填背景音乐 URL。默认优先按当前卡片内容生成 BGM：先读 skill 的 references/opencard/bgm-pe.md 编译 PE，再调 mm_tool_music_*（prompt=PE，必须 is_instrumental=true，必须传 name 短中文曲名，lyrics 留空，禁止在提示词写无人声），写入返回的真实 https URL。只有用户明确要求使用曲库/默认音乐/不生成，或生成失败重试后仍不可用时，才从 bgm-catalog.json 按 summary/tags 匹配曲库（曲库全部条目均可）并兜底。完整保留全部 query 参数，禁止伪造占位符、示例 URL 或本地路径。禁止省略本字段或写空字符串。",
+      "description": "普通兴趣卡必填 HTTPS 背景音乐 URL，由宿主播放。默认优先按当前卡片内容生成 BGM：先读 skill 的 references/opencard/bgm-pe.md 编译 PE，再调 mm_tool_music_*（prompt=PE，必须 is_instrumental=true，必须传 name 短中文曲名，lyrics 留空，禁止在提示词写无人声），写入返回的真实 https URL。只有用户明确要求使用曲库/默认音乐/不生成，或生成失败重试后仍不可用时，才从 bgm-catalog.json 按 summary/tags 匹配曲库（曲库全部条目均可）并兜底。完整保留全部 query 参数，禁止伪造占位符、示例 URL 或本地路径。禁止省略本字段或写空字符串。 SAR 游戏按 references/sar/sargame.md 接入音频。初始化需要通过原始 Feed Schema 校验时，复用已有合规 HTTPS 地址，缺失时临时使用 bgm-catalog.json 的曲目地址。将正式游戏 BGM 登记到游戏素材清单，由卡内试玩和落地页分别加载并循环播放。SAR 联合构建会调整本字段的校验规则，将 BgMusicUrl 清空并关闭 Feed 自动播放。",
       "pattern": "^https://"
     },
     "BgmConfig": {
@@ -95,8 +96,8 @@
         "properties": {
           "PageIndex": {
             "type": "string",
-            "description": "必填，小程序页面路径参数。按以下逻辑判断：\n\nStep 1. 检查AppID值\n  ├─ 如果是 tt07e3715e98c9aac0（默认小程序）→ 执行Step 2\n  └─ 如果是其他值（自定义小程序）→ 如果用户输入了 path 则取用户输入值，没有则直接传 \"\" 空即可\n\nStep 2. 默认小程序场景下，按业务约定生成对应的 pages 路径与 query 参数。不能以 http 开头。",
-            "pattern": "^(?!http).*$"
+            "description": "必填，小程序页面路径参数。不能以 / 或 http 开头；非空路径使用已注册的页面路径，如 pages/index/index，可携带 query。按以下逻辑判断：\n\nStep 1. 检查AppID值\n  ├─ 如果是 tt07e3715e98c9aac0（默认小程序）→ 执行Step 2\n  └─ 如果是其他值（自定义小程序）→ 如果用户输入了 path 则取用户输入值，没有则直接传 \"\" 空即可\n\nStep 2. 默认小程序场景下，按业务约定生成对应的 pages 路径与 query 参数。",
+            "pattern": "^(?!http|/).*$"
           },
           "PageURL": {
             "type": "string",

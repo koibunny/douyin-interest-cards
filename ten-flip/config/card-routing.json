@@ -1,10 +1,16 @@
 {
   "version": 1,
+  "cardType": "post",
+  "server_deploy_mode": "vefaas",
   "cardData": {
     "path": "/api/dy_card/data",
     "routes": [
       "/api/dy_card/data"
     ],
     "serviceDomain": "open"
+  },
+  "serverArtifacts": {
+    "serverFileEmpty": false,
+    "closedDomainServerFileEmpty": true
   }
 }
